@@ -17,6 +17,13 @@ class PelangganModel extends Model
         'usia',
         'rujukan',
         'status',
+        'id_dokter',
+        'id_asisten_dokter',
+        'diperiksa_oleh',
+        'keluhan',
+        'hasil_pemeriksaan',
+        'kesimpulan',
+        'resep',
     ];
 
     public function generateNoAntrian(): string

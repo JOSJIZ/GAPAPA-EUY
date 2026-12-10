@@ -10,7 +10,7 @@ class Auth extends BaseController
     public function login()
     {
         if (session()->get('logged_in')) {
-            return redirect()->to('/petugas');
+            return redirect()->to('/dashboard');
         }
 
         return view('auth/login');
@@ -19,15 +19,27 @@ class Auth extends BaseController
     // Proses login
     public function attempt()
     {
-        $username = $this->request->getPost('username');
-        $password = $this->request->getPost('password');
+        $username = (string) $this->request->getPost('username');
+        $password = (string) $this->request->getPost('password');
 
         $petugas = (new PetugasModel())
             ->where('username', $username)
             ->first();
 
-        // Password dibandingkan langsung (tanpa hash)
-        if ($petugas && $petugas['password'] === $password) {
+        $valid = false;
+        if ($petugas) {
+            $storedPassword = (string) $petugas['password'];
+            $passwordInfo = password_get_info($storedPassword);
+
+            if ($passwordInfo['algo'] !== null) {
+                $valid = password_verify($password, $storedPassword);
+            } else {
+                // Kompatibilitas untuk data lama yang masih menyimpan password polos.
+                $valid = hash_equals($storedPassword, $password);
+            }
+        }
+
+        if ($valid) {
             session()->set([
                 'logged_in'  => true,
                 'id_petugas' => $petugas['id_petugas'],
@@ -35,7 +47,7 @@ class Auth extends BaseController
                 'role'       => $petugas['role'],
             ]);
 
-            return redirect()->to('/petugas');
+            return redirect()->to('/dashboard');
         }
 
         return redirect()->back()->with('error', 'Username atau password salah');

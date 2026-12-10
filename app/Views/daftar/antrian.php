@@ -121,7 +121,7 @@
             text-transform: uppercase;
             opacity: 0.9;
         }
-        /* Nomor antrian besar dan berdenyut */
+        /* Nomor antrian besar and berdenyut */
         .tiket h1 {
             margin-top: 6px;
             font-size: clamp(3.2rem, 16vw, 5rem);
@@ -273,6 +273,36 @@
                     <span class="status <?= esc(strtolower($pelanggan['status'])) ?>"><?= esc(ucfirst($pelanggan['status'])) ?></span>
                 </div>
             </div>
+
+            <?php if (!empty($pelanggan['hasil_pemeriksaan']) || !empty($pelanggan['kesimpulan']) || !empty($pelanggan['resep'])): ?>
+            <div class="baris">
+                <div class="ikon">🩺</div>
+                <div>
+                    <div class="nama">Hasil Pemeriksaan</div>
+                    <div class="isi">
+                        <?= !empty($pelanggan['hasil_pemeriksaan']) ? nl2br(esc($pelanggan['hasil_pemeriksaan'])) : 'Belum tersedia' ?>
+                    </div>
+                </div>
+            </div>
+            <div class="baris">
+                <div class="ikon">📝</div>
+                <div>
+                    <div class="nama">Kesimpulan Dokter</div>
+                    <div class="isi">
+                        <?= !empty($pelanggan['kesimpulan']) ? nl2br(esc($pelanggan['kesimpulan'])) : 'Belum tersedia' ?>
+                    </div>
+                </div>
+            </div>
+            <div class="baris">
+                <div class="ikon">💊</div>
+                <div>
+                    <div class="nama">Resep</div>
+                    <div class="isi">
+                        <?= !empty($pelanggan['resep']) ? nl2br(esc($pelanggan['resep'])) : 'Belum tersedia' ?>
+                    </div>
+                </div>
+            </div>
+            <?php endif; ?>
         </div>
 
         <p class="info"><span class="titik"></span>Halaman ini diperbarui otomatis setiap 15 detik.</p>

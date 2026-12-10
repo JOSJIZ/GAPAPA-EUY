@@ -1,3 +1,7 @@
+<?php
+// Tab yang terbuka saat halaman dimuat: kalau login gagal, buka tab Petugas
+$tabAwal = session()->getFlashdata('error') ? 'petugas' : 'pasien';
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -9,12 +13,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
-        /* ===== 1. PALET WARNA MEDIS (teal + biru + putih bersih) ===== */
         :root {
             --teal: #0d9488;
             --teal-tua: #0f766e;
             --biru: #0284c7;
-            --biru-tua: #075985;
             --mint: #ccfbf1;
             --langit: #e0f2fe;
             --teks: #0f172a;
@@ -31,7 +33,7 @@
             min-height: 100vh;
         }
 
-        /* ===== 2. HERO: latar gradasi teal-biru + tanda plus melayang ===== */
+        /* ===== HERO ===== */
         .hero {
             position: relative;
             overflow: hidden;
@@ -44,7 +46,6 @@
                 linear-gradient(135deg, var(--teal-tua) 0%, var(--teal) 40%, var(--biru) 100%);
         }
 
-        /* Tanda plus (+) medis yang naik pelan */
         .plus {
             position: absolute;
             bottom: -40px;
@@ -75,7 +76,6 @@
 
         .hero > * { position: relative; z-index: 1; }
 
-        /* Logo salib medis dalam lingkaran putih */
         .logo {
             width: 84px; height: 84px;
             margin: 0 auto 18px;
@@ -91,28 +91,18 @@
             50%      { box-shadow: 0 0 0 18px rgba(255,255,255,0.08), 0 12px 30px rgba(7,89,133,0.35); }
         }
 
-        .hero h1 {
-            font-size: clamp(2rem, 6vw, 3.2rem);
-            font-weight: 800;
-            letter-spacing: 0.5px;
-        }
-        .hero p { margin-top: 8px; opacity: 0.92; font-size: 1.02rem; }
+        .hero h1 { font-size: clamp(2rem, 6vw, 3.2rem); font-weight: 800; letter-spacing: 0.5px; }
+        .hero p  { margin-top: 8px; opacity: 0.92; font-size: 1.02rem; }
 
-        /* Garis EKG putih */
         .ekg { width: 260px; height: 44px; margin: 16px auto 0; display: block; }
         .ekg path {
-            fill: none;
-            stroke: #fff;
-            stroke-width: 2.5;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            stroke-dasharray: 320;
-            stroke-dashoffset: 320;
+            fill: none; stroke: #fff; stroke-width: 2.5;
+            stroke-linecap: round; stroke-linejoin: round;
+            stroke-dasharray: 320; stroke-dashoffset: 320;
             animation: gambar 2.6s linear infinite;
         }
         @keyframes gambar { to { stroke-dashoffset: -320; } }
 
-        /* Chip keunggulan */
         .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
         .chip {
             padding: 7px 16px;
@@ -124,49 +114,93 @@
             backdrop-filter: blur(6px);
         }
 
-        /* Gelombang pemisah di bawah hero */
         .wave { position: absolute; bottom: -1px; left: 0; width: 100%; height: 90px; z-index: 1; }
 
-        /* ===== 3. KARTU FORM (menimpa hero ke atas) ===== */
+        /* ===== KARTU TUNGGAL ===== */
         .container {
             position: relative;
             z-index: 2;
-            max-width: 960px;
+            max-width: 460px;
             margin: -90px auto 0;
             padding: 0 16px 40px;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 28px;
         }
 
         .card {
             background: #fff;
             border-radius: 24px;
-            padding: 32px 28px 30px;
+            padding: 28px 28px 30px;
             border: 1px solid var(--garis);
             box-shadow: 0 20px 50px rgba(2, 132, 199, 0.15);
             position: relative;
             overflow: hidden;
             animation: muncul 0.8s ease both;
-            transition: transform 0.3s, box-shadow 0.3s;
         }
-        .card:nth-child(2) { animation-delay: 0.15s; }
-        .card:hover { transform: translateY(-6px); box-shadow: 0 28px 60px rgba(13, 148, 136, 0.25); }
-
-        /* Garis warna tebal di atas kartu */
-        .card::before {
-            content: "";
-            position: absolute; top: 0; left: 0; right: 0; height: 6px;
-            background: linear-gradient(90deg, var(--teal), #2dd4bf);
-        }
-        .card.petugas::before { background: linear-gradient(90deg, var(--biru), #38bdf8); }
-
         @keyframes muncul {
             from { opacity: 0; transform: translateY(30px); }
             to   { opacity: 1; transform: translateY(0); }
         }
 
-        /* Judul kartu dengan lencana ikon */
+        /* Garis warna di atas kartu: ikut berubah sesuai tab */
+        .card::before {
+            content: "";
+            position: absolute; top: 0; left: 0; right: 0; height: 6px;
+            background: linear-gradient(90deg, var(--teal), #2dd4bf);
+            transition: background 0.4s;
+        }
+        .card.is-petugas::before { background: linear-gradient(90deg, var(--biru), #38bdf8); }
+
+        /* ===== PILIHAN PASIEN / PETUGAS (geser) ===== */
+        .switch {
+            position: relative;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            padding: 5px;
+            margin: 8px 0 24px;
+            background: #f1f5f9;
+            border-radius: 14px;
+        }
+        .switch .pil {
+            position: absolute;
+            top: 5px; bottom: 5px; left: 5px;
+            width: calc(50% - 5px);
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--teal), #14b8a6);
+            box-shadow: 0 6px 16px rgba(13, 148, 136, 0.35);
+            transition: transform 0.4s cubic-bezier(.4, 0, .2, 1), background 0.4s, box-shadow 0.4s;
+        }
+        .card.is-petugas .pil {
+            transform: translateX(100%);
+            background: linear-gradient(135deg, var(--biru), #0ea5e9);
+            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
+        }
+        .switch button {
+            position: relative;
+            z-index: 1;
+            padding: 11px 8px;
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--redup);
+            background: transparent;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        .switch button[aria-selected="true"] { color: #fff; }
+        .switch button:focus-visible { outline: 3px solid rgba(2, 132, 199, 0.45); outline-offset: 2px; }
+
+        /* ===== PANEL YANG BERGESER ===== */
+        .viewport { overflow: hidden; transition: height 0.4s cubic-bezier(.4, 0, .2, 1); }
+        .track {
+            display: flex;
+            align-items: flex-start;
+            width: 200%;
+            transition: transform 0.4s cubic-bezier(.4, 0, .2, 1);
+        }
+        .card.is-petugas .track { transform: translateX(-50%); }
+        .panel { width: 50%; padding: 4px 4px 0; }
+
         .card-head { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
         .badge {
             width: 48px; height: 48px;
@@ -175,19 +209,13 @@
             border-radius: 14px;
             background: linear-gradient(135deg, var(--mint), #99f6e4);
         }
-        .petugas .badge { background: linear-gradient(135deg, var(--langit), #bae6fd); }
+        .panel.petugas .badge { background: linear-gradient(135deg, var(--langit), #bae6fd); }
         .card h2 { font-size: 1.25rem; font-weight: 700; }
         .card .sub { color: var(--redup); font-size: 0.82rem; }
 
-        /* ===== 4. INPUT ===== */
+        /* ===== INPUT ===== */
         .field { margin-bottom: 16px; }
-        label {
-            display: block;
-            font-size: 0.82rem;
-            font-weight: 600;
-            color: #334155;
-            margin-bottom: 6px;
-        }
+        label { display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin-bottom: 6px; }
         .input-wrap { position: relative; }
         .input-wrap .icon {
             position: absolute; left: 14px; top: 50%;
@@ -213,27 +241,25 @@
             border-color: var(--teal);
             box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.15);
         }
-        .petugas input:focus {
+        .panel.petugas input:focus {
             border-color: var(--biru);
             box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.15);
         }
 
-        /* Tombol mata password */
         .toggle-pw {
             position: absolute; right: 8px; top: 50%;
             transform: translateY(-50%);
-            width: auto; margin: 0;
             padding: 6px 10px;
             font-size: 1rem;
             background: transparent;
-            box-shadow: none;
+            border: none;
             border-radius: 10px;
-            color: inherit;
+            cursor: pointer;
         }
         .toggle-pw:hover { background: #f1f5f9; }
         #password { padding-right: 52px; }
 
-        /* ===== 5. TOMBOL ===== */
+        /* ===== TOMBOL KIRIM ===== */
         button[type="submit"] {
             position: relative;
             overflow: hidden;
@@ -251,7 +277,7 @@
             box-shadow: 0 10px 24px rgba(13, 148, 136, 0.35);
             transition: 0.3s;
         }
-        .petugas button[type="submit"] {
+        .panel.petugas button[type="submit"] {
             background: linear-gradient(135deg, var(--biru), #0ea5e9);
             box-shadow: 0 10px 24px rgba(2, 132, 199, 0.35);
         }
@@ -265,10 +291,10 @@
         }
         button[type="submit"]:hover::after { left: 140%; transition: left 0.7s; }
 
-        /* ===== 6. PESAN ERROR ===== */
+        /* ===== PESAN ERROR ===== */
         .alert {
             position: relative; z-index: 2;
-            max-width: 928px;
+            max-width: 428px;
             margin: -60px auto 24px;
             padding: 14px 20px;
             color: #991b1b;
@@ -279,14 +305,10 @@
             box-shadow: 0 10px 30px rgba(239, 68, 68, 0.15);
         }
         .alert ul { margin-left: 20px; }
-        .alert + .container { margin-top: 0; }
+        .alert + .container,
+        .alert + .alert + .container { margin-top: 0; }
 
-        footer {
-            text-align: center;
-            padding: 0 16px 36px;
-            font-size: 0.8rem;
-            color: var(--redup);
-        }
+        footer { text-align: center; padding: 0 16px 36px; font-size: 0.8rem; color: var(--redup); }
 
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -295,13 +317,11 @@
 </head>
 <body>
 
-    <!-- HERO -->
     <section class="hero">
         <span class="plus"></span><span class="plus"></span><span class="plus"></span>
         <span class="plus"></span><span class="plus"></span>
 
         <div class="logo">
-            <!-- Salib medis -->
             <svg viewBox="0 0 48 48"><path fill="#0d9488" d="M19 4h10a2 2 0 0 1 2 2v13h13a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H31v13a2 2 0 0 1-2 2H19a2 2 0 0 1-2-2V31H4a2 2 0 0 1-2-2V19a2 2 0 0 1 2-2h13V6a2 2 0 0 1 2-2z"/></svg>
         </div>
         <h1>Rumah Sakit</h1>
@@ -337,89 +357,146 @@
     <?php endif; ?>
 
     <div class="container">
-        <!-- FORM 1: PASIEN -->
-        <div class="card">
-            <div class="card-head">
-                <div class="badge">📝</div>
-                <div>
-                    <h2>Pendaftaran Pasien</h2>
-                    <p class="sub">Isi data dengan lengkap dan benar</p>
+        <div class="card <?= $tabAwal === 'petugas' ? 'is-petugas' : '' ?>" id="kartu">
+
+            <!-- PILIHAN: PASIEN / PETUGAS -->
+            <div class="switch" role="tablist" aria-label="Pilih jenis akses">
+                <span class="pil"></span>
+                <button type="button" role="tab" id="tab-pasien" data-tab="pasien"
+                        aria-controls="panel-pasien" aria-selected="<?= $tabAwal === 'pasien' ? 'true' : 'false' ?>">
+                    Pasien
+                </button>
+                <button type="button" role="tab" id="tab-petugas" data-tab="petugas"
+                        aria-controls="panel-petugas" aria-selected="<?= $tabAwal === 'petugas' ? 'true' : 'false' ?>">
+                    Petugas
+                </button>
+            </div>
+
+            <div class="viewport" id="viewport">
+                <div class="track">
+
+                    <!-- PANEL 1: PASIEN -->
+                    <div class="panel" id="panel-pasien" role="tabpanel" aria-labelledby="tab-pasien">
+                        <div class="card-head">
+                            <div class="badge">📝</div>
+                            <div>
+                                <h2>Pendaftaran Pasien</h2>
+                                <p class="sub">Isi data dengan lengkap dan benar</p>
+                            </div>
+                        </div>
+                        <form action="<?= base_url('daftar/store') ?>" method="post">
+                            <?= csrf_field() ?>
+
+                            <div class="field">
+                                <label for="nama">Nama</label>
+                                <div class="input-wrap">
+                                    <span class="icon">👤</span>
+                                    <input type="text" id="nama" name="nama" placeholder="Nama lengkap" value="<?= esc(old('nama')) ?>" required>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label for="no_telp">No. Telepon</label>
+                                <div class="input-wrap">
+                                    <span class="icon">📞</span>
+                                    <input type="text" id="no_telp" name="no_telp" placeholder="08xxxxxxxxxx" value="<?= esc(old('no_telp')) ?>" required>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label for="usia">Usia</label>
+                                <div class="input-wrap">
+                                    <span class="icon">🎂</span>
+                                    <input type="number" id="usia" name="usia" min="0" max="150" placeholder="Usia (tahun)" value="<?= esc(old('usia')) ?>" required>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label for="rujukan">Rujukan</label>
+                                <div class="input-wrap">
+                                    <span class="icon">📄</span>
+                                    <select id="rujukan" name="rujukan" required>
+                                        <option value="tidak" <?= old('rujukan') === 'tidak' ? 'selected' : '' ?>>Tidak</option>
+                                        <option value="ya" <?= old('rujukan') === 'ya' ? 'selected' : '' ?>>Ya</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="submit">Daftar Sekarang</button>
+                        </form>
+                    </div>
+
+                    <!-- PANEL 2: PETUGAS -->
+                    <div class="panel petugas" id="panel-petugas" role="tabpanel" aria-labelledby="tab-petugas">
+                        <div class="card-head">
+                            <div class="badge">🔐</div>
+                            <div>
+                                <h2>Login Petugas</h2>
+                                <p class="sub">Khusus petugas rumah sakit</p>
+                            </div>
+                        </div>
+                        <form action="<?= base_url('login') ?>" method="post">
+                            <?= csrf_field() ?>
+
+                            <div class="field">
+                                <label for="username">Username</label>
+                                <div class="input-wrap">
+                                    <span class="icon">🧑‍⚕️</span>
+                                    <input type="text" id="username" name="username" placeholder="Username" required>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label for="password">Password</label>
+                                <div class="input-wrap">
+                                    <span class="icon">🔑</span>
+                                    <input type="password" id="password" name="password" placeholder="Password" required>
+                                    <button type="button" class="toggle-pw" onclick="lihatPassword()" aria-label="Tampilkan password">👁️</button>
+                                </div>
+                            </div>
+                            <button type="submit">Login</button>
+                        </form>
+                    </div>
+
                 </div>
             </div>
-            <form action="<?= base_url('daftar/store') ?>" method="post">
-                <?= csrf_field() ?>
-
-                <div class="field">
-                    <label>Nama</label>
-                    <div class="input-wrap">
-                        <span class="icon">👤</span>
-                        <input type="text" name="nama" placeholder="Nama lengkap" value="<?= esc(old('nama')) ?>" required>
-                    </div>
-                </div>
-                <div class="field">
-                    <label>No. Telepon</label>
-                    <div class="input-wrap">
-                        <span class="icon">📞</span>
-                        <input type="text" name="no_telp" placeholder="08xxxxxxxxxx" value="<?= esc(old('no_telp')) ?>" required>
-                    </div>
-                </div>
-                <div class="field">
-                    <label>Usia</label>
-                    <div class="input-wrap">
-                        <span class="icon">🎂</span>
-                        <input type="number" name="usia" min="0" max="150" placeholder="Usia (tahun)" value="<?= esc(old('usia')) ?>" required>
-                    </div>
-                </div>
-                <div class="field">
-                    <label>Rujukan</label>
-                    <div class="input-wrap">
-                        <span class="icon">📄</span>
-                        <select name="rujukan" required>
-                            <option value="tidak" <?= old('rujukan') === 'tidak' ? 'selected' : '' ?>>Tidak</option>
-                            <option value="ya" <?= old('rujukan') === 'ya' ? 'selected' : '' ?>>Ya</option>
-                        </select>
-                    </div>
-                </div>
-                <button type="submit">Daftar Sekarang</button>
-            </form>
-        </div>
-
-        <!-- FORM 2: PETUGAS -->
-        <div class="card petugas">
-            <div class="card-head">
-                <div class="badge">🔐</div>
-                <div>
-                    <h2>Login Petugas</h2>
-                    <p class="sub">Khusus petugas rumah sakit</p>
-                </div>
-            </div>
-            <form action="<?= base_url('login') ?>" method="post">
-                <?= csrf_field() ?>
-
-                <div class="field">
-                    <label>Username</label>
-                    <div class="input-wrap">
-                        <span class="icon">🧑‍⚕️</span>
-                        <input type="text" name="username" placeholder="Username" required>
-                    </div>
-                </div>
-                <div class="field">
-                    <label>Password</label>
-                    <div class="input-wrap">
-                        <span class="icon">🔑</span>
-                        <input type="password" id="password" name="password" placeholder="Password" required>
-                        <button type="button" class="toggle-pw" onclick="lihatPassword()">👁️</button>
-                    </div>
-                </div>
-                <button type="submit">Login</button>
-            </form>
         </div>
     </div>
 
     <footer>© <?= date('Y') ?> Rumah Sakit. Semua hak dilindungi.</footer>
 
     <script>
-        // Klik ikon mata: ganti tipe input antara "password" (titik-titik) dan "text" (terlihat)
+        var kartu    = document.getElementById('kartu');
+        var viewport = document.getElementById('viewport');
+        var tabs     = document.querySelectorAll('.switch button');
+        var panels   = {
+            pasien:  document.getElementById('panel-pasien'),
+            petugas: document.getElementById('panel-petugas')
+        };
+
+        // Pindah tab: geser panel, ganti warna, sesuaikan tinggi kartu
+        function pilihTab(nama) {
+            kartu.classList.toggle('is-petugas', nama === 'petugas');
+
+            tabs.forEach(function (t) {
+                t.setAttribute('aria-selected', t.dataset.tab === nama ? 'true' : 'false');
+            });
+
+            // Panel yang tidak aktif tidak bisa difokus (Tab keyboard) dan disembunyikan dari pembaca layar
+            Object.keys(panels).forEach(function (k) {
+                if (k === nama) { panels[k].removeAttribute('inert'); }
+                else            { panels[k].setAttribute('inert', ''); }
+            });
+
+            viewport.style.height = panels[nama].offsetHeight + 'px';
+        }
+
+        tabs.forEach(function (t) {
+            t.addEventListener('click', function () { pilihTab(t.dataset.tab); });
+        });
+
+        // Tinggi awal sesuai tab yang terbuka, dan ikut berubah saat layar diubah ukurannya
+        function aktif() { return kartu.classList.contains('is-petugas') ? 'petugas' : 'pasien'; }
+        pilihTab(aktif());
+        window.addEventListener('resize', function () { pilihTab(aktif()); });
+        window.addEventListener('load',   function () { pilihTab(aktif()); });
+
+        // Klik ikon mata: ganti tipe input antara "password" dan "text"
         function lihatPassword() {
             var kolom = document.getElementById('password');
             kolom.type = (kolom.type === 'password') ? 'text' : 'password';

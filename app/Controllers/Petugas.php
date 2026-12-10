@@ -36,13 +36,30 @@ class Petugas extends BaseController
     // Simpan data baru
     public function store()
     {
+        if ((string) session()->get('role') !== 'administrator') {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Akses tidak diizinkan');
+        }
+
+        $role = (string) $this->request->getPost('role');
+        $username = trim((string) $this->request->getPost('username'));
+        $password = (string) $this->request->getPost('password');
+
+        $allowedRoles = ['administrator', 'dokter', 'asisten dokter', 'apoteker', 'karyawan rumah sakit'];
+        if (!in_array($role, $allowedRoles, true) || $username === '' || $password === '') {
+            return redirect()->back()->with('error', 'Data petugas belum lengkap atau role tidak valid.');
+        }
+
+        if ($this->petugasModel->where('username', $username)->first()) {
+            return redirect()->back()->with('error', 'Username sudah digunakan.');
+        }
+
         $this->petugasModel->insert([
-            'role'     => $this->request->getPost('role'),
-            'username' => $this->request->getPost('username'),
-            'password' => password_hash($this->request->getPost('password'), PASSWORD_DEFAULT),
+            'role'     => $role,
+            'username' => $username,
+            'password' => password_hash($password, PASSWORD_DEFAULT),
         ]);
 
-        return redirect()->to('/petugas');
+        return redirect()->to('/admin/petugas')->with('success', 'Akun petugas berhasil ditambahkan.');
     }
 
     // Form edit data
@@ -55,26 +72,44 @@ class Petugas extends BaseController
     // Simpan perubahan
     public function update($id)
     {
-        $data = [
-            'role'     => $this->request->getPost('role'),
-            'username' => $this->request->getPost('username'),
-        ];
-
-        // Password hanya diubah kalau diisi
-        $password = $this->request->getPost('password');
-        if (!empty($password)) {
-            $data['password'] = password_hash($password, PASSWORD_DEFAULT);
+        if ((string) session()->get('role') !== 'administrator') {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Akses tidak diizinkan');
         }
 
+        $username = trim((string) $this->request->getPost('username'));
+        $role = (string) $this->request->getPost('role');
+        $allowedRoles = ['administrator', 'dokter', 'asisten dokter', 'apoteker', 'karyawan rumah sakit'];
+        if ($username === '' || !in_array($role, $allowedRoles, true)) {
+            return redirect()->back()->with('error', 'Username atau role tidak valid.');
+        }
+
+        $duplicate = $this->petugasModel->where('username', $username)->where('id_petugas !=', $id)->first();
+        if ($duplicate) {
+            return redirect()->back()->with('error', 'Username sudah digunakan.');
+        }
+
+        $data = ['role' => $role, 'username' => $username];
+        $password = (string) $this->request->getPost('password');
+        if ($password !== '') {
+            $data['password'] = password_hash($password, PASSWORD_DEFAULT);
+        }
         $this->petugasModel->update($id, $data);
 
-        return redirect()->to('/petugas');
+        return redirect()->to('/admin/petugas')->with('success', 'Akun petugas berhasil diperbarui.');
     }
 
     // Hapus data
     public function delete($id)
     {
+        if ((string) session()->get('role') !== 'administrator') {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound('Akses tidak diizinkan');
+        }
+
+        if ((int) session()->get('id_petugas') === (int) $id) {
+            return redirect()->back()->with('error', 'Akun yang sedang login tidak boleh dihapus.');
+        }
+
         $this->petugasModel->delete($id);
-        return redirect()->to('/petugas');
+        return redirect()->to('/admin/petugas')->with('success', 'Akun petugas berhasil dihapus.');
     }
 }

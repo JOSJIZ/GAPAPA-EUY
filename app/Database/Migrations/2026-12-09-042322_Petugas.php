@@ -17,9 +17,9 @@ class Petugas extends Migration
             ],
             'role' => [
                 'type'       => 'ENUM',
-                'constraint' => ['dokter', 'asisten dokter', 'karyawan rumah sakit'],
+                'constraint' => ['administrator', 'dokter', 'asisten dokter', 'apoteker', 'karyawan rumah sakit'],
                 'default'    => 'karyawan rumah sakit',
-            ],
+            ],  
             'username' => [
                 'type'       => 'VARCHAR',
                 'constraint' => 50,
