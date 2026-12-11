@@ -10,185 +10,169 @@ $tabAwal = session()->getFlashdata('error') ? 'petugas' : 'pasien';
     <title>Rumah Sakit</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 
     <style>
         :root {
-            --teal: #0d9488;
-            --teal-tua: #0f766e;
-            --biru: #0284c7;
-            --mint: #ccfbf1;
-            --langit: #e0f2fe;
-            --teks: #0f172a;
-            --redup: #64748b;
-            --garis: #dbeafe;
+            --monitor: #062f3a;       /* layar monitor pasien */
+            --monitor-2: #0a4152;
+            --sinyal: #3ee6c3;        /* garis detak jantung */
+            --teal: #0f8f7e;
+            --biru: #1d6fc4;
+            --kertas: #f3f7f6;
+            --putih: #ffffff;
+            --teks: #12262d;
+            --redup: #5d7580;
+            --garis: #cddcd9;
+            --merah: #c8372d;
+            --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+            --sans: "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+            --aksen: var(--teal);
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
-            font-family: "Poppins", "Segoe UI", Arial, sans-serif;
+            font-family: var(--sans);
             color: var(--teks);
-            background: #f0f9ff;
+            background:
+                linear-gradient(var(--garis) 1px, transparent 1px) 0 0 / 100% 32px,
+                linear-gradient(90deg, var(--garis) 1px, transparent 1px) 0 0 / 32px 100%,
+                var(--kertas);
+            background-blend-mode: soft-light, soft-light, normal;
             min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
 
-        /* ===== HERO ===== */
+        .wrap {
+            width: 100%;
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 40px 16px 24px;
+            flex: 1;
+        }
+
+        /* ===== BINGKAI UTAMA: MONITOR + FORM ===== */
+        .shell {
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            background: var(--putih);
+            border: 1px solid var(--garis);
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 1px 0 #fff inset, 0 24px 60px -20px rgba(6, 47, 58, 0.35);
+        }
+
+        /* ===== HERO = PANEL MONITOR ===== */
         .hero {
             position: relative;
             overflow: hidden;
-            text-align: center;
-            color: #fff;
-            padding: 56px 20px 150px;
+            color: #e6fbf6;
+            padding: 44px 40px 40px;
+            display: flex;
+            flex-direction: column;
             background:
-                radial-gradient(circle at 15% 20%, rgba(255,255,255,0.18), transparent 40%),
-                radial-gradient(circle at 85% 80%, rgba(255,255,255,0.12), transparent 45%),
-                linear-gradient(135deg, var(--teal-tua) 0%, var(--teal) 40%, var(--biru) 100%);
+                linear-gradient(rgba(62,230,195,0.07) 1px, transparent 1px) 0 0 / 100% 28px,
+                linear-gradient(90deg, rgba(62,230,195,0.07) 1px, transparent 1px) 0 0 / 28px 100%,
+                linear-gradient(160deg, var(--monitor-2), var(--monitor) 70%);
         }
 
-        .plus {
-            position: absolute;
-            bottom: -40px;
-            width: 28px; height: 28px;
-            opacity: 0;
-            animation: naik 12s linear infinite;
+        .bar-atas {
+            display: flex; align-items: center; gap: 8px;
+            font-family: var(--mono);
+            font-size: 0.74rem;
+            color: rgba(230,251,246,0.6);
+            margin-bottom: 40px;
         }
-        .plus::before, .plus::after {
-            content: "";
-            position: absolute;
-            background: rgba(255, 255, 255, 0.55);
-            border-radius: 3px;
+        .lampu {
+            width: 9px; height: 9px; border-radius: 50%;
+            background: var(--sinyal);
+            box-shadow: 0 0 0 4px rgba(62,230,195,0.18);
+            animation: kedip 1.6s ease-in-out infinite;
         }
-        .plus::before { left: 11px; top: 0; width: 6px; height: 28px; }
-        .plus::after  { top: 11px; left: 0; height: 6px; width: 28px; }
-        .plus:nth-child(1) { left: 8%;  animation-delay: 0s;  transform: scale(1.2); }
-        .plus:nth-child(2) { left: 25%; animation-delay: -4s; transform: scale(0.7); }
-        .plus:nth-child(3) { left: 48%; animation-delay: -8s; transform: scale(1); }
-        .plus:nth-child(4) { left: 68%; animation-delay: -2s; transform: scale(0.8); }
-        .plus:nth-child(5) { left: 90%; animation-delay: -6s; transform: scale(1.3); }
-
-        @keyframes naik {
-            0%   { opacity: 0;   bottom: -40px; }
-            15%  { opacity: 0.8; }
-            85%  { opacity: 0.8; }
-            100% { opacity: 0;   bottom: 110%; }
-        }
-
-        .hero > * { position: relative; z-index: 1; }
+        @keyframes kedip { 50% { opacity: 0.35; } }
 
         .logo {
-            width: 84px; height: 84px;
-            margin: 0 auto 18px;
+            width: 64px; height: 64px;
             display: grid; place-items: center;
-            background: #fff;
-            border-radius: 50%;
-            box-shadow: 0 0 0 10px rgba(255,255,255,0.2), 0 12px 30px rgba(7, 89, 133, 0.35);
-            animation: berdenyut 2.4s ease-in-out infinite;
+            border: 1.5px solid rgba(62,230,195,0.55);
+            border-radius: 16px;
+            background: rgba(62,230,195,0.08);
+            margin-bottom: 22px;
         }
-        .logo svg { width: 46px; height: 46px; }
-        @keyframes berdenyut {
-            0%, 100% { box-shadow: 0 0 0 8px rgba(255,255,255,0.2), 0 12px 30px rgba(7,89,133,0.35); }
-            50%      { box-shadow: 0 0 0 18px rgba(255,255,255,0.08), 0 12px 30px rgba(7,89,133,0.35); }
+        .logo svg { width: 34px; height: 34px; }
+
+        .hero h1 {
+            font-size: clamp(2rem, 4.6vw, 2.9rem);
+            font-weight: 700;
+            line-height: 1.08;
+            letter-spacing: -0.02em;
         }
+        .hero p { margin-top: 12px; max-width: 34ch; color: rgba(230,251,246,0.8); line-height: 1.6; }
 
-        .hero h1 { font-size: clamp(2rem, 6vw, 3.2rem); font-weight: 800; letter-spacing: 0.5px; }
-        .hero p  { margin-top: 8px; opacity: 0.92; font-size: 1.02rem; }
-
-        .ekg { width: 260px; height: 44px; margin: 16px auto 0; display: block; }
+        /* Garis detak jantung: satu-satunya animasi utama */
+        .ekg { width: 100%; max-width: 360px; height: 64px; margin: 28px 0 8px; display: block; overflow: visible; }
         .ekg path {
-            fill: none; stroke: #fff; stroke-width: 2.5;
+            fill: none; stroke: var(--sinyal); stroke-width: 2.4;
             stroke-linecap: round; stroke-linejoin: round;
-            stroke-dasharray: 320; stroke-dashoffset: 320;
-            animation: gambar 2.6s linear infinite;
+            stroke-dasharray: 460; stroke-dashoffset: 460;
+            filter: drop-shadow(0 0 6px rgba(62,230,195,0.7));
+            animation: gambar 3.2s linear infinite;
         }
-        @keyframes gambar { to { stroke-dashoffset: -320; } }
+        @keyframes gambar { to { stroke-dashoffset: -460; } }
 
-        .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
+        /* Daftar status ala log terminal */
+        .chips { margin-top: auto; padding-top: 28px; display: grid; gap: 8px; font-family: var(--mono); font-size: 0.82rem; }
         .chip {
-            padding: 7px 16px;
-            font-size: 0.82rem;
-            font-weight: 500;
-            background: rgba(255,255,255,0.18);
-            border: 1px solid rgba(255,255,255,0.4);
-            border-radius: 999px;
-            backdrop-filter: blur(6px);
+            display: flex; align-items: center; gap: 10px;
+            padding: 9px 12px;
+            color: #e6fbf6;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(62,230,195,0.22);
+            border-radius: 8px;
         }
+        .chip b { color: var(--sinyal); font-weight: 700; }
 
-        .wave { position: absolute; bottom: -1px; left: 0; width: 100%; height: 90px; z-index: 1; }
+        /* ===== SISI FORM ===== */
+        .container { padding: 36px 36px 34px; display: flex; flex-direction: column; justify-content: center; }
 
-        /* ===== KARTU TUNGGAL ===== */
-        .container {
-            position: relative;
-            z-index: 2;
-            max-width: 460px;
-            margin: -90px auto 0;
-            padding: 0 16px 40px;
-        }
+        .card { position: relative; --aksen: var(--teal); transition: --aksen 0.3s; }
+        .card.is-petugas { --aksen: var(--biru); }
 
-        .card {
-            background: #fff;
-            border-radius: 24px;
-            padding: 28px 28px 30px;
-            border: 1px solid var(--garis);
-            box-shadow: 0 20px 50px rgba(2, 132, 199, 0.15);
-            position: relative;
-            overflow: hidden;
-            animation: muncul 0.8s ease both;
-        }
-        @keyframes muncul {
-            from { opacity: 0; transform: translateY(30px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-
-        /* Garis warna di atas kartu: ikut berubah sesuai tab */
-        .card::before {
-            content: "";
-            position: absolute; top: 0; left: 0; right: 0; height: 6px;
-            background: linear-gradient(90deg, var(--teal), #2dd4bf);
-            transition: background 0.4s;
-        }
-        .card.is-petugas::before { background: linear-gradient(90deg, var(--biru), #38bdf8); }
-
-        /* ===== PILIHAN PASIEN / PETUGAS (geser) ===== */
+        /* ===== PILIHAN PASIEN / PETUGAS: tab ala editor kode ===== */
         .switch {
             position: relative;
             display: grid;
             grid-template-columns: 1fr 1fr;
-            padding: 5px;
-            margin: 8px 0 24px;
-            background: #f1f5f9;
-            border-radius: 14px;
+            margin: 0 0 26px;
+            border-bottom: 1px solid var(--garis);
         }
         .switch .pil {
             position: absolute;
-            top: 5px; bottom: 5px; left: 5px;
-            width: calc(50% - 5px);
-            border-radius: 10px;
-            background: linear-gradient(135deg, var(--teal), #14b8a6);
-            box-shadow: 0 6px 16px rgba(13, 148, 136, 0.35);
-            transition: transform 0.4s cubic-bezier(.4, 0, .2, 1), background 0.4s, box-shadow 0.4s;
+            left: 0; bottom: -1px;
+            width: 50%; height: 3px;
+            border-radius: 3px 3px 0 0;
+            background: var(--teal);
+            transition: transform 0.4s cubic-bezier(.4, 0, .2, 1), background 0.4s;
         }
-        .card.is-petugas .pil {
-            transform: translateX(100%);
-            background: linear-gradient(135deg, var(--biru), #0ea5e9);
-            box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
-        }
+        .card.is-petugas .pil { transform: translateX(100%); background: var(--biru); }
         .switch button {
-            position: relative;
-            z-index: 1;
-            padding: 11px 8px;
-            font-family: inherit;
-            font-size: 0.92rem;
-            font-weight: 600;
+            position: relative; z-index: 1;
+            padding: 12px 8px 14px;
+            font-family: var(--mono);
+            font-size: 0.9rem;
+            font-weight: 500;
             color: var(--redup);
             background: transparent;
             border: none;
-            border-radius: 10px;
             cursor: pointer;
-            transition: color 0.3s;
+            transition: color 0.3s, background 0.3s;
         }
-        .switch button[aria-selected="true"] { color: #fff; }
-        .switch button:focus-visible { outline: 3px solid rgba(2, 132, 199, 0.45); outline-offset: 2px; }
+        .switch button:hover { background: rgba(15,143,126,0.05); }
+        .switch button[aria-selected="true"] { color: var(--teks); font-weight: 700; }
+        .switch button:focus-visible { outline: 3px solid rgba(29,111,196,0.45); outline-offset: -3px; }
 
         /* ===== PANEL YANG BERGESER ===== */
         .viewport { overflow: hidden; transition: height 0.4s cubic-bezier(.4, 0, .2, 1); }
@@ -200,50 +184,48 @@ $tabAwal = session()->getFlashdata('error') ? 'petugas' : 'pasien';
         }
         .card.is-petugas .track { transform: translateX(-50%); }
         .panel { width: 50%; padding: 4px 4px 0; }
+        .panel.petugas { --aksen: var(--biru); }
+        .panel:not(.petugas) { --aksen: var(--teal); }
 
         .card-head { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
         .badge {
-            width: 48px; height: 48px;
+            width: 46px; height: 46px;
             display: grid; place-items: center;
-            font-size: 1.4rem;
-            border-radius: 14px;
-            background: linear-gradient(135deg, var(--mint), #99f6e4);
+            font-size: 1.3rem;
+            border-radius: 12px;
+            border: 1.5px solid var(--aksen);
+            background: color-mix(in srgb, var(--aksen) 9%, #fff);
         }
-        .panel.petugas .badge { background: linear-gradient(135deg, var(--langit), #bae6fd); }
-        .card h2 { font-size: 1.25rem; font-weight: 700; }
-        .card .sub { color: var(--redup); font-size: 0.82rem; }
+        .card h2 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.01em; }
+        .card .sub { color: var(--redup); font-size: 0.85rem; margin-top: 2px; }
 
         /* ===== INPUT ===== */
         .field { margin-bottom: 16px; }
-        label { display: block; font-size: 0.82rem; font-weight: 600; color: #334155; margin-bottom: 6px; }
+        label { display: block; font-size: 0.84rem; font-weight: 600; color: var(--teks); margin-bottom: 6px; }
         .input-wrap { position: relative; }
         .input-wrap .icon {
             position: absolute; left: 14px; top: 50%;
             transform: translateY(-50%);
-            font-size: 1rem;
+            font-size: 0.95rem;
             pointer-events: none;
         }
         input, select {
             width: 100%;
-            padding: 13px 14px 13px 42px;
-            font-family: inherit;
-            font-size: 0.95rem;
+            padding: 12px 14px 12px 42px;
+            font-family: var(--mono);
+            font-size: 0.9rem;
             color: var(--teks);
-            background: #f8fafc;
-            border: 1.5px solid #e2e8f0;
-            border-radius: 12px;
-            transition: 0.25s;
+            background: var(--kertas);
+            border: 1.5px solid var(--garis);
+            border-radius: 10px;
+            transition: 0.2s;
         }
-        input::placeholder { color: #94a3b8; }
+        input::placeholder { color: #8ea1a9; }
         input:focus, select:focus {
             outline: none;
             background: #fff;
-            border-color: var(--teal);
-            box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.15);
-        }
-        .panel.petugas input:focus {
-            border-color: var(--biru);
-            box-shadow: 0 0 0 4px rgba(2, 132, 199, 0.15);
+            border-color: var(--aksen);
+            box-shadow: 0 0 0 4px color-mix(in srgb, var(--aksen) 18%, transparent);
         }
 
         .toggle-pw {
@@ -253,208 +235,207 @@ $tabAwal = session()->getFlashdata('error') ? 'petugas' : 'pasien';
             font-size: 1rem;
             background: transparent;
             border: none;
-            border-radius: 10px;
+            border-radius: 8px;
             cursor: pointer;
         }
-        .toggle-pw:hover { background: #f1f5f9; }
+        .toggle-pw:hover { background: #e7efed; }
+        .toggle-pw:focus-visible { outline: 3px solid rgba(29,111,196,0.45); }
         #password { padding-right: 52px; }
 
         /* ===== TOMBOL KIRIM ===== */
         button[type="submit"] {
-            position: relative;
-            overflow: hidden;
             width: 100%;
             margin-top: 8px;
             padding: 14px;
-            font-family: inherit;
-            font-size: 1rem;
-            font-weight: 600;
+            font-family: var(--mono);
+            font-size: 0.95rem;
+            font-weight: 700;
             color: #fff;
+            background: var(--aksen);
             border: none;
-            border-radius: 12px;
+            border-radius: 10px;
             cursor: pointer;
-            background: linear-gradient(135deg, var(--teal), #14b8a6);
-            box-shadow: 0 10px 24px rgba(13, 148, 136, 0.35);
-            transition: 0.3s;
+            box-shadow: 0 4px 0 color-mix(in srgb, var(--aksen) 60%, #000);
+            transition: transform 0.12s, box-shadow 0.12s, filter 0.2s;
         }
-        .panel.petugas button[type="submit"] {
-            background: linear-gradient(135deg, var(--biru), #0ea5e9);
-            box-shadow: 0 10px 24px rgba(2, 132, 199, 0.35);
-        }
-        button[type="submit"]:hover { transform: translateY(-3px); filter: brightness(1.08); }
-        button[type="submit"]::after {
-            content: "";
-            position: absolute; top: 0; left: -100%;
-            width: 60%; height: 100%;
-            background: linear-gradient(120deg, transparent, rgba(255,255,255,0.5), transparent);
-            transform: skewX(-20deg);
-        }
-        button[type="submit"]:hover::after { left: 140%; transition: left 0.7s; }
+        button[type="submit"]:hover { filter: brightness(1.08); }
+        button[type="submit"]:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--aksen) 60%, #000); }
+        button[type="submit"]:focus-visible { outline: 3px solid rgba(29,111,196,0.45); outline-offset: 3px; }
 
         /* ===== PESAN ERROR ===== */
         .alert {
-            position: relative; z-index: 2;
-            max-width: 428px;
-            margin: -60px auto 24px;
-            padding: 14px 20px;
-            color: #991b1b;
-            background: #fef2f2;
-            border: 1px solid #fecaca;
-            border-left: 6px solid #ef4444;
-            border-radius: 12px;
-            box-shadow: 0 10px 30px rgba(239, 68, 68, 0.15);
+            margin: 0 0 20px;
+            padding: 14px 18px;
+            font-family: var(--mono);
+            font-size: 0.86rem;
+            color: #7f1d17;
+            background: #fdf0ee;
+            border: 1px solid #f1c3be;
+            border-left: 5px solid var(--merah);
+            border-radius: 10px;
         }
         .alert ul { margin-left: 20px; }
-        .alert + .container,
-        .alert + .alert + .container { margin-top: 0; }
 
-        footer { text-align: center; padding: 0 16px 36px; font-size: 0.8rem; color: var(--redup); }
+        footer { text-align: center; padding: 0 16px 28px; font-family: var(--mono); font-size: 0.76rem; color: var(--redup); }
+
+        @media (max-width: 820px) {
+            .shell { grid-template-columns: 1fr; }
+            .hero { padding: 30px 24px 28px; }
+            .bar-atas { margin-bottom: 24px; }
+            .container { padding: 28px 20px 26px; }
+            .chips { padding-top: 20px; }
+        }
 
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after { animation: none !important; transition: none !important; }
+            .ekg path { stroke-dashoffset: 0; }
         }
     </style>
 </head>
 <body>
 
-    <section class="hero">
-        <span class="plus"></span><span class="plus"></span><span class="plus"></span>
-        <span class="plus"></span><span class="plus"></span>
+    <div class="wrap">
 
-        <div class="logo">
-            <svg viewBox="0 0 48 48"><path fill="#0d9488" d="M19 4h10a2 2 0 0 1 2 2v13h13a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H31v13a2 2 0 0 1-2 2H19a2 2 0 0 1-2-2V31H4a2 2 0 0 1-2-2V19a2 2 0 0 1 2-2h13V6a2 2 0 0 1 2-2z"/></svg>
-        </div>
-        <h1>Rumah Sakit</h1>
-        <p>Melayani dengan sepenuh hati, sehat bersama kita</p>
+        <?php if (session()->getFlashdata('error')): ?>
+            <div class="alert"><?= esc(session()->getFlashdata('error')) ?></div>
+        <?php endif; ?>
 
-        <svg class="ekg" viewBox="0 0 260 44">
-            <path d="M0 22 H80 L90 22 L98 4 L108 40 L118 14 L124 22 H260"/>
-        </svg>
-
-        <div class="chips">
-            <span class="chip">⚡ Pelayanan Cepat</span>
-            <span class="chip">🔒 Data Aman</span>
-            <span class="chip">🩺 Petugas Profesional</span>
-        </div>
-
-        <svg class="wave" viewBox="0 0 1440 90" preserveAspectRatio="none">
-            <path fill="#f0f9ff" d="M0 40 C240 90 480 0 720 40 C960 80 1200 10 1440 50 V90 H0 Z"/>
-        </svg>
-    </section>
-
-    <?php if (session()->getFlashdata('error')): ?>
-        <div class="alert"><?= esc(session()->getFlashdata('error')) ?></div>
-    <?php endif; ?>
-
-    <?php if (session()->getFlashdata('errors')): ?>
-        <div class="alert">
-            <ul>
-                <?php foreach (session()->getFlashdata('errors') as $err): ?>
-                    <li><?= esc($err) ?></li>
-                <?php endforeach; ?>
-            </ul>
-        </div>
-    <?php endif; ?>
-
-    <div class="container">
-        <div class="card <?= $tabAwal === 'petugas' ? 'is-petugas' : '' ?>" id="kartu">
-
-            <!-- PILIHAN: PASIEN / PETUGAS -->
-            <div class="switch" role="tablist" aria-label="Pilih jenis akses">
-                <span class="pil"></span>
-                <button type="button" role="tab" id="tab-pasien" data-tab="pasien"
-                        aria-controls="panel-pasien" aria-selected="<?= $tabAwal === 'pasien' ? 'true' : 'false' ?>">
-                    Pasien
-                </button>
-                <button type="button" role="tab" id="tab-petugas" data-tab="petugas"
-                        aria-controls="panel-petugas" aria-selected="<?= $tabAwal === 'petugas' ? 'true' : 'false' ?>">
-                    Petugas
-                </button>
+        <?php if (session()->getFlashdata('errors')): ?>
+            <div class="alert">
+                <ul>
+                    <?php foreach (session()->getFlashdata('errors') as $err): ?>
+                        <li><?= esc($err) ?></li>
+                    <?php endforeach; ?>
+                </ul>
             </div>
+        <?php endif; ?>
 
-            <div class="viewport" id="viewport">
-                <div class="track">
+        <div class="shell">
 
-                    <!-- PANEL 1: PASIEN -->
-                    <div class="panel" id="panel-pasien" role="tabpanel" aria-labelledby="tab-pasien">
-                        <div class="card-head">
-                            <div class="badge">📝</div>
-                            <div>
-                                <h2>Pendaftaran Pasien</h2>
-                                <p class="sub">Isi data dengan lengkap dan benar</p>
-                            </div>
-                        </div>
-                        <form action="<?= base_url('daftar/store') ?>" method="post">
-                            <?= csrf_field() ?>
+            <!-- PANEL MONITOR -->
+            <section class="hero">
+                <div class="bar-atas"><span class="lampu"></span>sistem aktif</div>
 
-                            <div class="field">
-                                <label for="nama">Nama</label>
-                                <div class="input-wrap">
-                                    <span class="icon">👤</span>
-                                    <input type="text" id="nama" name="nama" placeholder="Nama lengkap" value="<?= esc(old('nama')) ?>" required>
-                                </div>
-                            </div>
-                            <div class="field">
-                                <label for="no_telp">No. Telepon</label>
-                                <div class="input-wrap">
-                                    <span class="icon">📞</span>
-                                    <input type="text" id="no_telp" name="no_telp" placeholder="08xxxxxxxxxx" value="<?= esc(old('no_telp')) ?>" required>
-                                </div>
-                            </div>
-                            <div class="field">
-                                <label for="usia">Usia</label>
-                                <div class="input-wrap">
-                                    <span class="icon">🎂</span>
-                                    <input type="number" id="usia" name="usia" min="0" max="150" placeholder="Usia (tahun)" value="<?= esc(old('usia')) ?>" required>
-                                </div>
-                            </div>
-                            <div class="field">
-                                <label for="rujukan">Rujukan</label>
-                                <div class="input-wrap">
-                                    <span class="icon">📄</span>
-                                    <select id="rujukan" name="rujukan" required>
-                                        <option value="tidak" <?= old('rujukan') === 'tidak' ? 'selected' : '' ?>>Tidak</option>
-                                        <option value="ya" <?= old('rujukan') === 'ya' ? 'selected' : '' ?>>Ya</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <button type="submit">Daftar Sekarang</button>
-                        </form>
+                <div class="logo">
+                    <svg viewBox="0 0 48 48"><path fill="#3ee6c3" d="M19 4h10a2 2 0 0 1 2 2v13h13a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H31v13a2 2 0 0 1-2 2H19a2 2 0 0 1-2-2V31H4a2 2 0 0 1-2-2V19a2 2 0 0 1 2-2h13V6a2 2 0 0 1 2-2z"/></svg>
+                </div>
+                <h1>Rumah Sakit</h1>
+                <p>Melayani dengan sepenuh hati, sehat bersama kita</p>
+
+                <svg class="ekg" viewBox="0 0 260 44">
+                    <path d="M0 22 H80 L90 22 L98 4 L108 40 L118 14 L124 22 H260"/>
+                </svg>
+
+                <div class="chips">
+                    <span class="chip"><b>✓</b> ⚡ Pelayanan Cepat</span>
+                    <span class="chip"><b>✓</b> 🔒 Data Aman</span>
+                    <span class="chip"><b>✓</b> 🩺 Petugas Profesional</span>
+                </div>
+            </section>
+
+            <!-- SISI FORM -->
+            <div class="container">
+                <div class="card <?= $tabAwal === 'petugas' ? 'is-petugas' : '' ?>" id="kartu">
+
+                    <!-- PILIHAN: PASIEN / PETUGAS -->
+                    <div class="switch" role="tablist" aria-label="Pilih jenis akses">
+                        <span class="pil"></span>
+                        <button type="button" role="tab" id="tab-pasien" data-tab="pasien"
+                                aria-controls="panel-pasien" aria-selected="<?= $tabAwal === 'pasien' ? 'true' : 'false' ?>">
+                            Pasien
+                        </button>
+                        <button type="button" role="tab" id="tab-petugas" data-tab="petugas"
+                                aria-controls="panel-petugas" aria-selected="<?= $tabAwal === 'petugas' ? 'true' : 'false' ?>">
+                            Petugas
+                        </button>
                     </div>
 
-                    <!-- PANEL 2: PETUGAS -->
-                    <div class="panel petugas" id="panel-petugas" role="tabpanel" aria-labelledby="tab-petugas">
-                        <div class="card-head">
-                            <div class="badge">🔐</div>
-                            <div>
-                                <h2>Login Petugas</h2>
-                                <p class="sub">Khusus petugas rumah sakit</p>
+                    <div class="viewport" id="viewport">
+                        <div class="track">
+
+                            <!-- PANEL 1: PASIEN -->
+                            <div class="panel" id="panel-pasien" role="tabpanel" aria-labelledby="tab-pasien">
+                                <div class="card-head">
+                                    <div class="badge">📝</div>
+                                    <div>
+                                        <h2>Pendaftaran Pasien</h2>
+                                        <p class="sub">Isi data dengan lengkap dan benar</p>
+                                    </div>
+                                </div>
+                                <form action="<?= base_url('daftar/store') ?>" method="post">
+                                    <?= csrf_field() ?>
+
+                                    <div class="field">
+                                        <label for="nama">Nama</label>
+                                        <div class="input-wrap">
+                                            <span class="icon">👤</span>
+                                            <input type="text" id="nama" name="nama" placeholder="Nama lengkap" value="<?= esc(old('nama')) ?>" required>
+                                        </div>
+                                    </div>
+                                    <div class="field">
+                                        <label for="no_telp">No. Telepon</label>
+                                        <div class="input-wrap">
+                                            <span class="icon">📞</span>
+                                            <input type="text" id="no_telp" name="no_telp" placeholder="08xxxxxxxxxx" value="<?= esc(old('no_telp')) ?>" required>
+                                        </div>
+                                    </div>
+                                    <div class="field">
+                                        <label for="usia">Usia</label>
+                                        <div class="input-wrap">
+                                            <span class="icon">🎂</span>
+                                            <input type="number" id="usia" name="usia" min="0" max="150" placeholder="Usia (tahun)" value="<?= esc(old('usia')) ?>" required>
+                                        </div>
+                                    </div>
+                                    <div class="field">
+                                        <label for="rujukan">Rujukan</label>
+                                        <div class="input-wrap">
+                                            <span class="icon">📄</span>
+                                            <select id="rujukan" name="rujukan" required>
+                                                <option value="tidak" <?= old('rujukan') === 'tidak' ? 'selected' : '' ?>>Tidak</option>
+                                                <option value="ya" <?= old('rujukan') === 'ya' ? 'selected' : '' ?>>Ya</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <button type="submit">Daftar Sekarang</button>
+                                </form>
                             </div>
+
+                            <!-- PANEL 2: PETUGAS -->
+                            <div class="panel petugas" id="panel-petugas" role="tabpanel" aria-labelledby="tab-petugas">
+                                <div class="card-head">
+                                    <div class="badge">🔐</div>
+                                    <div>
+                                        <h2>Login Petugas</h2>
+                                        <p class="sub">Khusus petugas rumah sakit</p>
+                                    </div>
+                                </div>
+                                <form action="<?= base_url('login') ?>" method="post">
+                                    <?= csrf_field() ?>
+
+                                    <div class="field">
+                                        <label for="username">Username</label>
+                                        <div class="input-wrap">
+                                            <span class="icon">🧑‍⚕️</span>
+                                            <input type="text" id="username" name="username" placeholder="Username" required>
+                                        </div>
+                                    </div>
+                                    <div class="field">
+                                        <label for="password">Password</label>
+                                        <div class="input-wrap">
+                                            <span class="icon">🔑</span>
+                                            <input type="password" id="password" name="password" placeholder="Password" required>
+                                            <button type="button" class="toggle-pw" onclick="lihatPassword()" aria-label="Tampilkan password">👁️</button>
+                                        </div>
+                                    </div>
+                                    <button type="submit">Login</button>
+                                </form>
+                            </div>
+
                         </div>
-                        <form action="<?= base_url('login') ?>" method="post">
-                            <?= csrf_field() ?>
-
-                            <div class="field">
-                                <label for="username">Username</label>
-                                <div class="input-wrap">
-                                    <span class="icon">🧑‍⚕️</span>
-                                    <input type="text" id="username" name="username" placeholder="Username" required>
-                                </div>
-                            </div>
-                            <div class="field">
-                                <label for="password">Password</label>
-                                <div class="input-wrap">
-                                    <span class="icon">🔑</span>
-                                    <input type="password" id="password" name="password" placeholder="Password" required>
-                                    <button type="button" class="toggle-pw" onclick="lihatPassword()" aria-label="Tampilkan password">👁️</button>
-                                </div>
-                            </div>
-                            <button type="submit">Login</button>
-                        </form>
                     </div>
-
                 </div>
             </div>
+
         </div>
     </div>
 
