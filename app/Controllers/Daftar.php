@@ -1,9 +1,9 @@
 <?php
 
 namespace App\Controllers;
-
+ 
 use App\Models\PelangganModel;
-
+ 
 class Daftar extends BaseController
 {
     public function store()
